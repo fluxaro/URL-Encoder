@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html class="h-full" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>URL Encoder/Decoder – Ultimate Version</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#f5f7ff',
+              100: '#ebf0fe',
+              200: '#ced9fd',
+              300: '#b1c2fb',
+              400: '#7694f8',
+              500: '#3b66f5',
+              600: '#355cdc',
+              700: '#2c4db8',
+              800: '#233d93',
+              900: '#1d3278',
+            },
+            slate: {
+              950: '#020617',
+            }
+          },
+          animation: {
+            'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+          },
+          keyframes: {
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(4px, 0, 0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style data-purpose="typography">
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains+Mono', monospace; }
+  </style>
+  <style data-purpose="scrollbar-customization">
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-full transition-colors duration-300">
+<div class="flex flex-col min-h-screen">
+  <header class="sticky top-0 z-30 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="bg-primary-600 p-2 rounded-lg">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">URL Encoder/Decoder <span class="text-primary-600 font-extrabold text-xs uppercase tracking-widest ml-1">Ultimate</span></h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full text-xs font-medium">
+          <kbd class="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 shadow-sm">Ctrl + E</kbd> Encode
+          <kbd class="ml-2 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 shadow-sm">Ctrl + D</kbd> Decode
+        </div>
+        <button class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors" id="themeToggle" title="Toggle Theme">
+          <svg class="w-6 h-6 hidden" fill="none" id="sunIcon" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h1M4 12H3m15.364-6.364l.707-.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          <svg class="w-6 h-6" fill="none" id="moonIcon" stroke="currentColor" viewBox="0 0 24 24"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="flex-grow flex flex-col md:flex-row max-w-7xl mx-auto w-full p-4 md:p-6 lg:p-8 gap-6">
+    <div class="flex-grow space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center gap-4">
+        <label class="inline-flex items-center cursor-pointer">
+          <input class="sr-only peer" id="batchToggle" type="checkbox"/>
+          <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary-600"></div>
+          <span class="ms-3 text-sm font-medium">Batch Processing (Multi-line)</span>
+        </label>
+        <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 mx-2"></div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Presets:</span>
+        <div class="flex gap-2">
+          <button class="preset-btn px-2 py-1 text-xs rounded bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 dark:hover:bg-primary-900 border border-slate-200 dark:border-slate-700 transition-colors" data-preset="space-20">Space → %20</button>
+          <button class="preset-btn px-2 py-1 text-xs rounded bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 dark:hover:bg-primary-900 border border-slate-200 dark:border-slate-700 transition-colors" data-preset="space-plus">Space → +</button>
+          <button class="preset-btn px-2 py-1 text-xs rounded bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 dark:hover:bg-primary-900 border border-slate-200 dark:border-slate-700 transition-colors" data-preset="html-ent">HTML Entities</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden transition-all duration-300" id="encoderSection">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/20">
+            <h2 class="font-bold flex items-center gap-2">
+              <span class="p-1.5 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-md">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              </span>
+              Encoder
+            </h2>
+            <div class="text-[10px] text-slate-400 font-mono tracking-widest uppercase">Plain Text → URL Encoded</div>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="space-y-2">
+              <div class="flex justify-between items-end">
+                <label class="text-xs font-semibold text-slate-500 uppercase tracking-tighter" for="encodeInput">Input Text</label>
+                <span class="text-[10px] text-slate-400 font-mono" id="encodeCount">Length: 0</span>
+              </div>
+              <textarea class="w-full rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:ring-primary-500 focus:border-primary-500 mono text-sm p-4 resize-none transition-all" id="encodeInput" placeholder="Enter text to encode..." rows="6"></textarea>
+            </div>
+            <div class="flex justify-center">
+              <div class="bg-slate-100 dark:bg-slate-800 p-1.5 rounded-full">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 14l-7 7m0 0l-7-7m7 7V3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between items-end">
+                <label class="text-xs font-semibold text-slate-500 uppercase tracking-tighter" for="encodeOutput">Result</label>
+                <span class="text-[10px] text-slate-400 font-mono" id="encodeResultCount">Length: 0</span>
+              </div>
+              <div class="relative group">
+                <textarea class="w-full rounded-xl bg-slate-100 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-700 mono text-sm p-4 resize-none cursor-default" id="encodeOutput" placeholder="Output will appear here..." readonly rows="6"></textarea>
+                <div class="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button class="p-2 bg-white dark:bg-slate-800 shadow-md rounded-lg border border-slate-200 dark:border-slate-700 hover:text-primary-600 transition-all" data-copy="encodeOutput" title="Copy to clipboard">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="pt-2 flex gap-3">
+              <button class="flex-grow bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-primary-500/20 transition-all active:scale-[0.98]" id="encodeBtn">Encode Now</button>
+              <button class="px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition-all" data-download="encodeOutput" title="Download as .txt">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden transition-all duration-300" id="decoderSection">
+          <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/20">
+            <h2 class="font-bold flex items-center gap-2">
+              <span class="p-1.5 bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 rounded-md">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              </span>
+              Decoder
+            </h2>
+            <div class="text-[10px] text-slate-400 font-mono tracking-widest uppercase">Encoded URL → Plain Text</div>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="space-y-2">
+              <div class="flex justify-between items-end">
+                <label class="text-xs font-semibold text-slate-500 uppercase tracking-tighter" for="decodeInput">Input URL</label>
+                <span class="text-[10px] text-slate-400 font-mono" id="decodeCount">Length: 0</span>
+              </div>
+              <textarea class="w-full rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:ring-teal-500 focus:border-teal-500 mono text-sm p-4 resize-none transition-all" id="decodeInput" placeholder="Paste encoded URL here..." rows="6"></textarea>
+            </div>
+            <div class="flex justify-center">
+              <div class="bg-slate-100 dark:bg-slate-800 p-1.5 rounded-full">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 14l-7 7m0 0l-7-7m7 7V3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between items-end">
+                <label class="text-xs font-semibold text-slate-500 uppercase tracking-tighter" for="decodeOutput">Result</label>
+                <span class="text-[10px] text-slate-400 font-mono" id="decodeResultCount">Length: 0</span>
+              </div>
+              <div class="relative group">
+                <textarea class="w-full rounded-xl bg-slate-100 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-700 mono text-sm p-4 resize-none cursor-default" id="decodeOutput" placeholder="Output will appear here..." readonly rows="6"></textarea>
+                <div class="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button class="p-2 bg-white dark:bg-slate-800 shadow-md rounded-lg border border-slate-200 dark:border-slate-700 hover:text-teal-600 transition-all" data-copy="decodeOutput" title="Copy to clipboard">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="pt-2 flex gap-3">
+              <button class="flex-grow bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-teal-500/20 transition-all active:scale-[0.98]" id="decodeBtn">Decode Now</button>
+              <button class="px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 transition-all" data-download="decodeOutput" title="Download as .txt">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <aside class="w-full md:w-80 lg:w-96 flex-shrink-0">
+      <div class="sticky top-24 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl flex flex-col max-h-[calc(100vh-8rem)]">
+        <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+          <h3 class="font-bold flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+            Recent History
+          </h3>
+          <button class="text-[10px] text-slate-400 hover:text-red-500 uppercase tracking-tighter transition-colors" id="clearHistory">Clear</button>
+        </div>
+        <div class="flex-grow overflow-y-auto p-4 space-y-3" id="historyList">
+          <div class="text-center py-10 opacity-50">
+            <p class="text-xs">No history yet.</p>
+          </div>
+        </div>
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+          <button class="w-full py-2 bg-slate-50 dark:bg-slate-800 text-xs font-semibold rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900 transition-colors" id="copyAllHistory">Copy All History</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+  <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none" id="toastContainer"></div>
+  <footer class="mt-auto py-8 px-4 text-center">
+    <p class="text-xs text-slate-500">© 2026 URL Encoder/Decoder – Ultimate Version. Private & Secured: All processing happens locally in your browser.</p>
+  </footer>
+</div>
+<script data-purpose="app-logic">
+(function() {
+  const MAX_HISTORY = 10;
+  let state = {
+    theme: localStorage.getItem('theme') || 'light',
+    history: JSON.parse(localStorage.getItem('urlHistory') || '[]'),
+    batchMode: false
+  };
+
+  const themeToggle = document.getElementById('themeToggle');
+  const sunIcon = document.getElementById('sunIcon');
+  const moonIcon = document.getElementById('moonIcon');
+  const batchToggle = document.getElementById('batchToggle');
+  const encodeInput = document.getElementById('encodeInput');
+  const encodeOutput = document.getElementById('encodeOutput');
+  const decodeInput = document.getElementById('decodeInput');
+  const decodeOutput = document.getElementById('decodeOutput');
+  const historyList = document.getElementById('historyList');
+  const toastContainer = document.getElementById('toastContainer');
+
+  function init() {
+    applyTheme();
+    renderHistory();
+    setupEventListeners();
+  }
+
+  function applyTheme() {
+    if (state.theme === 'dark') {
+      document.documentElement.classList.add('dark');
+      sunIcon.classList.remove('hidden');
+      moonIcon.classList.add('hidden');
+    } else {
+      document.documentElement.classList.remove('dark');
+      sunIcon.classList.add('hidden');
+      moonIcon.classList.remove('hidden');
+    }
+  }
+
+  function cleanInput(text) {
+    return text.trim().replace(/\r\n/g, '\n');
+  }
+
+  function process(mode) {
+    const input = mode === 'encode' ? encodeInput.value : decodeInput.value;
+    const targetOutput = mode === 'encode' ? encodeOutput : decodeOutput;
+    const targetSection = mode === 'encode' ? document.getElementById('encoderSection') : document.getElementById('decoderSection');
+    
+    if (!input.trim()) {
+      targetOutput.value = '';
+      updateCounters();
+      return;
+    }
+
+    try {
+      let result = '';
+      if (state.batchMode) {
+        result = input.split('\n').map(line => {
+          const cleanedLine = cleanInput(line);
+          return mode === 'encode' ? encodeURIComponent(cleanedLine) : decodeURIComponent(cleanedLine);
+        }).join('\n');
+      } else {
+        const cleanedInput = cleanInput(input);
+        result = mode === 'encode' ? encodeURIComponent(cleanedInput) : decodeURIComponent(cleanedInput);
+      }
+      
+      targetOutput.value = result;
+      updateCounters();
+      
+      if (result && result !== input) {
+        addToHistory(mode, input, result);
+      }
+      
+      targetSection.classList.remove('animate-shake', 'ring-2', 'ring-red-500');
+    } catch (e) {
+      showToast('Invalid format for decoding!', 'error');
+      targetSection.classList.add('animate-shake', 'ring-2', 'ring-red-500');
+      setTimeout(() => targetSection.classList.remove('animate-shake', 'ring-2', 'ring-red-500'), 400);
+    }
+  }
+
+  function addToHistory(type, input, output) {
+    const item = {
+      id: Date.now(),
+      type,
+      label: input.substring(0, 30) + (input.length > 30 ? '...' : ''),
+      result: output,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+    
+    state.history.unshift(item);
+    if (state.history.length > MAX_HISTORY) state.history.pop();
+    
+    localStorage.setItem('urlHistory', JSON.stringify(state.history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (state.history.length === 0) {
+      historyList.innerHTML = '<div class="text-center py-10 opacity-50"><p class="text-xs">No history yet.</p></div>';
+      return;
+    }
+
+    historyList.innerHTML = state.history.map(item => {
+      const escapedResult = item.result.replace(/'/g, "\\'").replace(/\n/g, '\\n');
+      return `
+        <div class="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 hover:border-primary-200 dark:hover:border-primary-800 group transition-all">
+          <div class="flex justify-between items-start mb-1">
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${item.type === 'encode' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-400' : 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-400'} uppercase">
+              ${item.type}
+            </span>
+            <span class="text-[9px] text-slate-400 mono">${item.time}</span>
+          </div>
+          <p class="text-xs font-medium truncate mb-2 text-slate-600 dark:text-slate-400">${item.label}</p>
+          <div class="flex gap-2">
+            <button onclick="window.copyToClipboard('${escapedResult}')" class="flex-grow text-[10px] bg-white dark:bg-slate-900 py-1 rounded border border-slate-200 dark:border-slate-700 hover:bg-primary-50 dark:hover:bg-primary-900 transition-colors">Copy Result</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateCounters() {
+    document.getElementById('encodeCount').innerText = `Length: ${encodeInput.value.length}`;
+    document.getElementById('encodeResultCount').innerText = `Length: ${encodeOutput.value.length}`;
+    document.getElementById('decodeCount').innerText = `Length: ${decodeInput.value.length}`;
+    document.getElementById('decodeResultCount').innerText = `Length: ${decodeOutput.value.length}`;
+  }
+
+  function showToast(msg, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `p-4 rounded-xl shadow-2xl flex items-center gap-3 border pointer-events-auto transform translate-y-0 transition-all duration-300 ${type === 'success' ? 'bg-white dark:bg-slate-900 border-emerald-500/50' : 'bg-red-50 dark:bg-red-950/30 border-red-500/50 text-red-600'}`;
+    
+    const icon = type === 'success' ? 
+      '<svg class="w-5 h-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>' : 
+      '<svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>';
+
+    toast.innerHTML = `${icon} <span class="text-sm font-semibold">${msg}</span>`;
+    toastContainer.appendChild(toast);
+    
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'translate-x-full');
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  window.copyToClipboard = function(text) {
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Copied to clipboard!');
+    }).catch(() => {
+      showToast('Failed to copy', 'error');
+    });
+  };
+
+  function downloadTxt(id) {
+    const content = document.getElementById(id).value;
+    if (!content) {
+      showToast('Nothing to download', 'error');
+      return;
+    }
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `converted-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Download started');
+  }
+
+  function setupEventListeners() {
+    themeToggle.addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem('theme', state.theme);
+      applyTheme();
+    });
+
+    batchToggle.addEventListener('change', (e) => {
+      state.batchMode = e.target.checked;
+      showToast(state.batchMode ? 'Batch mode enabled' : 'Batch mode disabled');
+    });
+
+    encodeInput.addEventListener('input', () => {
+      updateCounters();
+      if (encodeInput.value) process('encode');
+    });
+
+    decodeInput.addEventListener('input', () => {
+      updateCounters();
+      if (decodeInput.value) process('decode');
+    });
+
+    document.getElementById('encodeBtn').addEventListener('click', () => process('encode'));
+    document.getElementById('decodeBtn').addEventListener('click', () => process('decode'));
+
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = document.getElementById(btn.dataset.copy).value;
+        window.copyToClipboard(text);
+      });
+    });
+
+    document.querySelectorAll('[data-download]').forEach(btn => {
+      btn.addEventListener('click', () => downloadTxt(btn.dataset.download));
+    });
+
+    document.getElementById('clearHistory').addEventListener('click', () => {
+      state.history = [];
+      localStorage.setItem('urlHistory', '[]');
+      renderHistory();
+      showToast('History cleared');
+    });
+
+    document.getElementById('copyAllHistory').addEventListener('click', () => {
+      if (state.history.length === 0) {
+        showToast('No history to copy', 'error');
+        return;
+      }
+      const allResults = state.history.map(h => h.result).join('\n---\n');
+      window.copyToClipboard(allResults);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        let val = encodeInput.value;
+        if (!val) {
+          showToast('Enter text first', 'error');
+          return;
+        }
+        
+        if (preset === 'space-20') encodeInput.value = val.replace(/ /g, '%20');
+        if (preset === 'space-plus') encodeInput.value = val.replace(/ /g, '+');
+        if (preset === 'html-ent') {
+          const div = document.createElement('div');
+          div.textContent = val;
+          encodeInput.value = div.innerHTML;
+        }
+        process('encode');
+        showToast('Preset applied');
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        encodeInput.focus();
+        showToast('Encoder focused');
+      }
+      if (e.ctrlKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        decodeInput.focus();
+        showToast('Decoder focused');
+      }
+    });
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
